@@ -1,5 +1,5 @@
 // Organoid portfolio — game engine. Content lives in data.js.
-import { PROFILE, LINEAGES, MOLECULES, ZONES, PROJECTS, REFERENCES, SCIENCE } from './data.js';
+import { PROFILE, LINEAGES, MOLECULES, ZONES, PROJECTS, REFERENCES, SCIENCE } from './data.js?v=3';
 
 {
 // ───────────────────────── utilities
