@@ -15,6 +15,20 @@ A playable 3D portfolio by **Melinda Szegedi**. You start as an induced pluripot
 - **Reprogram:** "Back to pluripotent stem cell" (or R) resets the cell with OCT4, SOX2, KLF4 and c-MYC.
 - **Microscope controls:** DAPI, actin, molecule and ECM channel toggles, a minimap (click a dot to swim there) and a scale bar.
 
+## Scientific background
+
+Every molecule and cue in the game comes from a published differentiation protocol or mechanobiology study. Press **B** (or the Papers button) in the game for the full list with DOIs. Highlights:
+
+- Reprogramming: Takahashi & Yamanaka, *Cell* 2006; Takahashi et al., *Cell* 2007
+- Neurons (dual-SMAD inhibition): Chambers et al., *Nat Biotechnol* 2009
+- Cardiomyocytes (CHIR99021 then IWP2): Lian et al., *PNAS* 2012
+- Brain endothelium: Lippmann et al., *Nat Biotechnol* 2012; shear stress: Cucullo et al., *BMC Neurosci* 2011
+- Chondrocytes (TGF-β3, compression): Mackay et al., *Tissue Eng* 1998; Miyanishi et al., *Tissue Eng* 2006; Dupont et al., *Nature* 2011
+- Blood: Chadwick et al., *Blood* 2003; Sugimura et al., *Nature* 2017
+- Gut: D'Amour et al., *Nat Biotechnol* 2005; Spence et al., *Nature* 2011; Sato et al., *Nature* 2009
+
+The references live in `data.js` (`REFERENCES` and `SCIENCE`).
+
 ## Files
 
 | File | What it is |

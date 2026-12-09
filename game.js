@@ -1,5 +1,5 @@
 // Organoid portfolio — game engine. Content lives in data.js.
-import { PROFILE, LINEAGES, MOLECULES, ZONES, PROJECTS } from './data.js';
+import { PROFILE, LINEAGES, MOLECULES, ZONES, PROJECTS, REFERENCES, SCIENCE } from './data.js';
 
 {
 // ───────────────────────── utilities
@@ -231,9 +231,18 @@ function buildList() {
   }
   $('#lbody').innerHTML = h;
   $('#htab').innerHTML = ORDER.map((k) => { const L = LINEAGES[k]; return `<tr style="--c:${L.color}"><td>${esc(L.name)}</td><td>${esc(L.cue)}</td></tr>`; }).join('');
+  $('#rbody').innerHTML = SCIENCE.map((sec) => {
+    const L = LINEAGES[sec.key], name = sec.name || (L && L.name), color = sec.color || (L && L.color) || '#ffffff';
+    const refs = sec.refs.map((id) => {
+      const r = REFERENCES[id]; if (!r) return '';
+      const url = r.url || `https://doi.org/${r.doi}`, label = r.doi ? `doi:${r.doi}` : 'PubMed';
+      return `<li>${esc(r.authors)} (${r.year}). <em>${esc(r.title)}</em>. ${esc(r.journal)}. <a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a></li>`;
+    }).join('');
+    return `<section class="sci" style="--c:${color}"><h3><i></i>${esc(name)}</h3><p class="use"><b>In the game:</b> ${esc(sec.inGame)}</p><p class="why">${esc(sec.why)}</p><ol>${refs}</ol></section>`;
+  }).join('');
 }
 buildList();
-const overlays = { list: $('#list'), help: $('#help'), intro: $('#intro') };
+const overlays = { list: $('#list'), help: $('#help'), refs: $('#refs'), intro: $('#intro') };
 let lastFocus = null;
 function showOverlay(name, on = true) {
   const el = overlays[name];
@@ -244,11 +253,14 @@ const anyOverlay = () => Object.values(overlays).some((o) => o.classList.contain
 for (const o of Object.values(overlays)) o.addEventListener('click', (e) => {
   if (e.target === o && o.id !== 'intro') showOverlay(o.id, false);
   if (e.target.closest('[data-close]')) showOverlay(o.id, false);
+  const op = e.target.closest('[data-open]');
+  if (op) { showOverlay(o.id, false); showOverlay(op.dataset.open); return; }
   const go = e.target.closest('[data-go]');
   if (go) { showOverlay(o.id, false); if (!started) startGame(); swimTo(PROJECTS.find((p) => p.id === go.dataset.go)); }
 });
 $('#bList').onclick = () => showOverlay('list');
 $('#bHelp').onclick = () => showOverlay('help');
+$('#bRefs').onclick = () => showOverlay('refs');
 $('#fToggle').onclick = () => { const f = $('#fate'); const open = f.classList.toggle('open'); $('#fToggle').setAttribute('aria-expanded', open); $('#fToggle').textContent = open ? '▾' : '▴'; };
 
 // ───────────────────────── 3D engine (three.js from the CDN; the list above works without it)
@@ -902,7 +914,7 @@ function commit(k) {
   ripple(P.x, P.z, L.color, 12);
   [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n] * 0.5, 0.9, 'triangle', 0.12, i * 0.09));
   const link = L.link && PROJECTS.find((p) => p.id === L.link);
-  toast(`<h3>You became ${/^[aeiou]/i.test(L.name) ? 'an' : 'a'} ${esc(L.name.toLowerCase())}</h3>${esc(L.fact)}${link ? `<br><span style="color:var(--mute)">Linked landmark: <b>${esc(link.title)}</b> is now glowing on the map.</span>` : ''}`, { color: L.color, big: true, ms: 6500 });
+  toast(`<h3>You became ${/^[aeiou]/i.test(L.name) ? 'an' : 'a'} ${esc(L.name.toLowerCase())}</h3>${esc(L.fact)}${link ? `<br><span style="color:var(--mute)">Linked landmark: <b>${esc(link.title)}</b> is now glowing on the map.</span>` : ''}<span class="src">Based on ${esc(L.source)} · ${coarse ? 'tap Papers' : 'press B'} for the full references</span>`, { color: L.color, big: true, ms: 7000 });
   if (first && found.size === ORDER.length) setTimeout(() => toast(`<h3>Waddington would be proud</h3>All ${ORDER.length} fates discovered.`, { color: '#ffe14f', big: true, ms: 6000 }), 1800);
   renderFate();
 }
@@ -961,11 +973,12 @@ const keys = new Set();
 let started = false, steer = null, autopilot = null, hintTimer = 0;
 const pointers = new Map(); let pinch = null;
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { for (const k of ['list', 'help']) if (overlays[k].classList.contains('show')) return showOverlay(k, false); if (cardFor) { dismissed = cardFor; closeCard(); } return; }
+  if (e.key === 'Escape') { for (const k of ['list', 'help', 'refs']) if (overlays[k].classList.contains('show')) return showOverlay(k, false); if (cardFor) { dismissed = cardFor; closeCard(); } return; }
   if (anyOverlay() || e.target.closest?.('input,textarea') || e.metaKey || e.ctrlKey) return;
   const k = e.key.toLowerCase();
   if (k === 'p') return showOverlay('list');
   if (k === 'h' || k === '?') return showOverlay('help');
+  if (k === 'b') return showOverlay('refs');
   if (k === 'r') return reprogram();
   if (k === ' ') { e.preventDefault(); return poke(); }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
